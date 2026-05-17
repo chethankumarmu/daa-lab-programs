@@ -1,25 +1,12 @@
 package com.daa.routing.model;
 
-import jakarta.persistence.*;
-
-@Entity
-@Table(name = "nodes")
 public class Node {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-    @Column(name = "graph_id")
     private Integer graphId;
-
-    @Column(name = "node_id")
     private Integer nodeId;
-
     private Double latitude;
     private Double longitude;
     private String name;
-
-    @Column(name = "contraction_order")
     private Integer contractionOrder;
 
     public Node() {}

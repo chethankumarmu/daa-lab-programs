@@ -1,26 +1,11 @@
 package com.daa.routing.model;
 
-import jakarta.persistence.*;
-
-@Entity
-@Table(name = "edges")
 public class Edge {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-    @Column(name = "graph_id")
     private Integer graphId;
-
-    @Column(name = "source_node")
     private Integer sourceNode;
-
-    @Column(name = "target_node")
     private Integer targetNode;
-
     private Double weight;
-
-    @Column(name = "is_shortcut")
     private Boolean isShortcut = false;
 
     public Edge() {}

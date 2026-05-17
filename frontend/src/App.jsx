@@ -79,10 +79,10 @@ export default function App() {
   const [view, setView]         = useState('route');
   const [error, setError]       = useState(null);
 
-  const [startPt, setStartPt]     = useState({ lat:12.9716, lng:77.5946 });
-  const [endPt,   setEndPt]       = useState({ lat:13.0827, lng:80.2707 });
-  const [startName, setStartName] = useState('BENGALURU');
-  const [endName,   setEndName]   = useState('CHENNAI');
+  const [startPt, setStartPt]     = useState(null);
+  const [endPt,   setEndPt]       = useState(null);
+  const [startName, setStartName] = useState('');
+  const [endName,   setEndName]   = useState('');
 
   const [startQ, setStartQ] = useState(''); const [startSug, setStartSug] = useState([]);
   const [endQ,   setEndQ]   = useState(''); const [endSug,   setEndSug]   = useState([]);
@@ -125,9 +125,10 @@ export default function App() {
     setSelMode(null);
   }, [selMode]);
 
-  const body = () => ({ startLat:startPt.lat,startLng:startPt.lng,endLat:endPt.lat,endLng:endPt.lng,algorithm:algo,graphId:1 });
+  const body = () => ({ startLat:startPt?.lat,startLng:startPt?.lng,endLat:endPt?.lat,endLng:endPt?.lng,algorithm:algo,graphId:1 });
 
   const findRoute = async () => {
+    if (!startPt || !endPt) { setError('Please set both origin and destination points first.'); return; }
     setLoading(true); setError(null); setResult(null); setCmpData(null); setView('route');
     setPlayingAlgo(null); setExploredAnim([]); setRouteAnim([]);
     try {
@@ -140,6 +141,7 @@ export default function App() {
   };
 
   const compare = async () => {
+    if (!startPt || !endPt) { setError('Please set both origin and destination points first.'); return; }
     setLoading(true); setError(null); setResult(null); setCmpData(null); setView('compare');
     setPlayingAlgo(null); setExploredAnim([]); setRouteAnim([]);
     try {
@@ -229,31 +231,30 @@ export default function App() {
       
       {/* ── MAP AREA (Left) ── */}
       <div style={{ flex: 1, position: 'relative' }}>
-        <MapContainer center={[startPt.lat,startPt.lng]} zoom={12} zoomControl style={{ height:'100%',width:'100%' }}>
+        <MapContainer center={[20.5937, 78.9629]} zoom={5} zoomControl style={{ height:'100%',width:'100%' }}>
           <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19}/>
           <MapClicker fn={onMapClick}/>
           <MapFly to={flyTo}/>
 
-          <Marker position={[startPt.lat,startPt.lng]} icon={greenIcon}>
-            <LeafletTooltip permanent direction="top" offset={[0,-38]} className="mc-tooltip">
-              {startName}
-            </LeafletTooltip>
-          </Marker>
-          <Marker position={[endPt.lat,endPt.lng]} icon={redIcon}>
-            <LeafletTooltip permanent direction="top" offset={[0,-38]} className="mc-tooltip">
-              {endName}
-            </LeafletTooltip>
-          </Marker>
+          {startPt && (
+            <Marker position={[startPt.lat,startPt.lng]} icon={greenIcon}>
+              <LeafletTooltip permanent direction="top" offset={[0,-38]} className="mc-tooltip">
+                {startName || 'ORIGIN'}
+              </LeafletTooltip>
+            </Marker>
+          )}
+          {endPt && (
+            <Marker position={[endPt.lat,endPt.lng]} icon={redIcon}>
+              <LeafletTooltip permanent direction="top" offset={[0,-38]} className="mc-tooltip">
+                {endName || 'DESTINATION'}
+              </LeafletTooltip>
+            </Marker>
+          )}
 
           {/* Solid line to represent original path visualization, if any */}
           {(!cmpData && !result) && routeAnim.length === 0 && (<>
             <Polyline positions={[]} color="#000000" weight={6} opacity={0.3}/>
           </>)}
-
-          {/* Animated Traversal Web */}
-          {exploredAnim.length>1 && (
-            <Polyline positions={exploredAnim} color="#3b82f6" weight={3} opacity={0.4}/>
-          )}
 
           {/* Animated Final Route */}
           {routeAnim.length>1 && (
@@ -300,7 +301,7 @@ export default function App() {
           {/* Start */}
           <div className="mc-card">
             <div className="mc-card-title">ORIGIN_NODE</div>
-            <div style={{ color: 'var(--text-muted)', marginBottom: 8 }}>{startName} <span style={{ color: 'var(--text-dark)' }}>[{startPt.lat.toFixed(4)}, {startPt.lng.toFixed(4)}]</span></div>
+            <div style={{ color: 'var(--text-muted)', marginBottom: 8 }}>{startName || '—'} {startPt && <span style={{ color: 'var(--text-dark)' }}>[{startPt.lat.toFixed(4)}, {startPt.lng.toFixed(4)}]</span>}</div>
             <div className="search-row" style={{ position: 'relative' }}>
               <input className="mc-input" placeholder="SEARCH_ORIGIN..." value={startQ} onChange={e=>debounce(e.target.value,setStartQ,setStartSug,stT)} />
               <button className={`mc-btn ${selMode==='START'?'active':''}`} onClick={()=>setSelMode(selMode==='START'?null:'START')} title="Map Pick">◎</button>
@@ -316,7 +317,7 @@ export default function App() {
           {/* End */}
           <div className="mc-card">
             <div className="mc-card-title">TARGET_NODE</div>
-            <div style={{ color: 'var(--text-muted)', marginBottom: 8 }}>{endName} <span style={{ color: 'var(--text-dark)' }}>[{endPt.lat.toFixed(4)}, {endPt.lng.toFixed(4)}]</span></div>
+            <div style={{ color: 'var(--text-muted)', marginBottom: 8 }}>{endName || '—'} {endPt && <span style={{ color: 'var(--text-dark)' }}>[{endPt.lat.toFixed(4)}, {endPt.lng.toFixed(4)}]</span>}</div>
             <div className="search-row" style={{ position: 'relative' }}>
               <input className="mc-input" placeholder="SEARCH_TARGET..." value={endQ} onChange={e=>debounce(e.target.value,setEndQ,setEndSug,enT)} />
               <button className={`mc-btn ${selMode==='END'?'active':''}`} onClick={()=>setSelMode(selMode==='END'?null:'END')} title="Map Pick">◎</button>
